@@ -5,9 +5,9 @@ import {mkdirSync,writeFileSync,copyFileSync,cpSync,rmSync,existsSync} from 'nod
 import {TOOLS,LANGS,li} from '../src/data.mjs';
 const SITE=(process.env.SITE_URL||'https://picfixowl.com').replace(/\/$/,'');
 const IS_UAT=SITE.includes('pages.dev');
-const VERSION='v0.1.28';
+const VERSION='v0.1.29';
 // AGPL corresponding-source repo (public).
-const SOURCE_REPO='https://github.com/webbHCF/picfixowl';
+const SOURCE_REPO='https://github.com/webbHCF/picfixowl-source';
 const MULTI_TOOLS=new Set(['compress','resize','convert','rotate','remove-exif','collage']);
 const HTMLLANG={en:'en','zh-hant':'zh-Hant','zh-hans':'zh-Hans'};
 const OGLOCALE={en:'en_US','zh-hant':'zh_HK','zh-hans':'zh_CN'};
@@ -167,19 +167,19 @@ ${crumb(lang,[[s.home,'/'],[s.tools,'/'],[name,path]])}
  'zh-hant':['授權與源碼','PicFixOwl 是 AGPL-3.0 自由軟件。源碼及去背、HEIC 程式庫的第三方授權。'],
  'zh-hans':['授权与源码','PicFixOwl 是 AGPL-3.0 自由软件。源码及抠图、HEIC 程序库的第三方授权。']}[lang];
  const licBody=lang==='en'?`<p>PicFixOwl is free software: you can redistribute and modify it under the <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU Affero General Public License v3.0 (AGPL-3.0)</a>. It is provided without warranty.</p>
-<p>Corresponding source for this version (${VERSION}) will be published at <a href="${SOURCE_REPO}" target="_blank" rel="noopener">${SOURCE_REPO}</a> before production launch (repository publication pending final approval; do not rely on the link until launch).</p>
+<p>Corresponding source for this version (${VERSION}) is published in the separate public read-only source repository <a href="${SOURCE_REPO}" target="_blank" rel="noopener">${SOURCE_REPO}</a>; each production version's source is synced there before or with its release.</p>
 <h2>Third-party components</h2><ul>
 <li>Background removal: <a href="https://github.com/imgly/background-removal-js" target="_blank" rel="noopener">@imgly/background-removal 1.7.0</a> by IMG.LY, AGPL-3.0, used unmodified; model assets are downloaded from IMG.LY's CDN on first use.</li>
 <li>HEIC fallback conversion: <a href="https://github.com/alexcorvi/heic2any" target="_blank" rel="noopener">heic2any 0.0.4</a> (MIT), which bundles libheif and libde265 (LGPL-3.0) and gifshot (MIT); loaded unmodified from CDN only when native HEIC decoding is unavailable.</li></ul>
 <p>Full notices are in LICENSE.md and THIRD_PARTY_NOTICES.md in the source repository.</p>`
  :lang==='zh-hant'?`<p>PicFixOwl 是自由軟件：你可以按 <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU Affero General Public License v3.0（AGPL-3.0）</a>再散布及修改本軟件。本軟件不附任何保證。</p>
-<p>此版本（${VERSION}）的對應源碼會在正式上線前公開於 <a href="${SOURCE_REPO}" target="_blank" rel="noopener">${SOURCE_REPO}</a>（源碼庫公開尚待最終批准；上線前請勿依賴此連結）。</p>
+<p>此版本（${VERSION}）的對應源碼公開於獨立的公開唯讀源碼庫 <a href="${SOURCE_REPO}" target="_blank" rel="noopener">${SOURCE_REPO}</a>；每個正式版本上線前或同時會同步其源碼到該庫。</p>
 <h2>第三方組件</h2><ul>
 <li>去背：IMG.LY 的 <a href="https://github.com/imgly/background-removal-js" target="_blank" rel="noopener">@imgly/background-removal 1.7.0</a>，AGPL-3.0，未經修改使用；模型檔案首次使用時由 IMG.LY CDN 下載。</li>
 <li>HEIC 後備轉換：<a href="https://github.com/alexcorvi/heic2any" target="_blank" rel="noopener">heic2any 0.0.4</a>（MIT），內含 libheif 與 libde265（LGPL-3.0）及 gifshot（MIT）；只在原生 HEIC 解碼不可用時由 CDN 載入未修改版本。</li></ul>
 <p>完整聲明見源碼庫的 LICENSE.md 與 THIRD_PARTY_NOTICES.md。</p>`
  :`<p>PicFixOwl 是自由软件：你可以按 <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU Affero General Public License v3.0（AGPL-3.0）</a>再散布及修改本软件。本软件不附任何保证。</p>
-<p>此版本（${VERSION}）的对应源码会在正式上线前公开于 <a href="${SOURCE_REPO}" target="_blank" rel="noopener">${SOURCE_REPO}</a>（源码库公开尚待最终批准；上线前请勿依赖此链接）。</p>
+<p>此版本（${VERSION}）的对应源码公开于独立的公开只读源码库 <a href="${SOURCE_REPO}" target="_blank" rel="noopener">${SOURCE_REPO}</a>；每个正式版本上线前或同时会同步其源码到该库。</p>
 <h2>第三方组件</h2><ul>
 <li>抠图：IMG.LY 的 <a href="https://github.com/imgly/background-removal-js" target="_blank" rel="noopener">@imgly/background-removal 1.7.0</a>，AGPL-3.0，未经修改使用；模型文件首次使用时由 IMG.LY CDN 下载。</li>
 <li>HEIC 后备转换：<a href="https://github.com/alexcorvi/heic2any" target="_blank" rel="noopener">heic2any 0.0.4</a>（MIT），内含 libheif 与 libde265（LGPL-3.0）及 gifshot（MIT）；只在原生 HEIC 解码不可用时由 CDN 加载未修改版本。</li></ul>
