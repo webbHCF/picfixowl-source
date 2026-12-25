@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140">
+<style>
+.owl{fill:#0a2450}.face{fill:#ffffff}.eyeL{fill:#0e8a9e}.eyeR{fill:#0a2450}.doc{fill:#0e8a9e}.fold{fill:#f59e0b}.lines{fill:#ffffff}.swoosh{fill:none;stroke:#ffffff;stroke-width:5;stroke-linecap:round}
+</style>
+<!-- owl silhouette: ear tufts, sweeping body tapering to a point -->
+<path class="owl" d="M15 18 L30 27 Q48 15 66 25 L74 19 L74 42 Q62 32 48 36 Q31 33 21 43 L18 84 Q20 119 79 135 Q54 114 46 80 Q40 57 48 45 Q34 54 23 46 Q14 36 15 18 Z"/>
+<!-- white face swoosh -->
+<path class="face" d="M19 43 Q33 32 46 41 Q60 31 73 41 Q72 57 58 62 Q43 67 30 58 Q18 52 19 43 Z"/>
+<!-- teal brow over left eye -->
+<path class="eyeL" d="M17 40 Q30 29 45 38 Q34 36 26 44 Q19 47 17 40 Z"/>
+<!-- eyes: teardrops -->
+<path class="eyeL" d="M38 42 Q47 48 44 57 Q35 58 31 50 Q31 43 38 42 Z"/>
+<path class="eyeR" d="M62 42 Q70 48 67 57 Q59 58 55 50 Q55 43 62 42 Z"/>
+<!-- teal document page -->
+<path class="doc" d="M55 63 L106 63 L106 130 Q78 120 64 94 Q54 78 55 63 Z"/>
+<!-- white separator swoosh between owl and document -->
+<path class="swoosh" d="M52 64 Q52 96 82 128"/>
+<!-- amber folded corner -->
+<path class="fold" d="M74 29 L106 63 L74 63 Z"/>
+<!-- document text lines -->
+<rect class="lines" x="68" y="74" width="30" height="6" rx="3"/>
+<rect class="lines" x="68" y="86" width="30" height="6" rx="3"/>
+<rect class="lines" x="68" y="98" width="30" height="6" rx="3"/>
+<rect class="lines" x="72" y="110" width="22" height="6" rx="3"/>
+</svg>

@@ -1,0 +1,113 @@
+// Regression E2E R4 Medium 6 + Low grammar.
+import {createServer} from 'node:http';import {readFileSync,existsSync} from 'node:fs';import {join,extname} from 'node:path';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url);
+let chromium;
+try{({chromium}=require('playwright-core'));}catch{({chromium}=require('playwright-core'));}
+const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.png':'image/png','.xml':'text/xml','.txt':'text/plain','.webmanifest':'application/manifest+json','.ico':'image/x-icon'};
+const server=createServer((req,res)=>{let p=decodeURIComponent(new URL(req.url,'http://x').pathname);
+ let f=join('dist',p);if(p.endsWith('/'))f=join(f,'index.html');else if(!extname(p)&&existsSync(f+'.html'))f+='.html';
+ if(!existsSync(f)){res.writeHead(404);return res.end('nf');}
+ res.writeHead(200,{'content-type':types[extname(f)]||'application/octet-stream'});res.end(readFileSync(f));});
+await new Promise(r=>server.listen(0,r));const base=`http://127.0.0.1:${server.address().port}`;
+const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAl0lEQVR4nO3QMREAIAzAwOpkwb+KIuMHMvyey+y5+7PRAVoDdIDWAB2gNUAHaA3QAVoDdIDWAB2gNUAHaA3QAVoDdIDWAB2gNUAHaA3QAVoDdIDWAB2gNUAHaA3QAVoDdIDWAB2gNUAHaA3QAVoDdIDWAB2gNUAHaA3QAVoDdIDWAB2gNUAHaA/gcXKGetr30AAAAABJRU5ErkJggg==','base64');
+const file={name:'test.png',mimeType:'image/png',buffer:png};
+const browser=await chromium.launch();let fail=0,total=0;
+const check=async(name,fn)=>{total++;try{await fn();console.log('OK',name);}catch(e){fail++;console.log('FAIL',name,e.message);}};
+// Low grammar: homepage 1 image; tool status 1 file ready
+await check('Low 1 image / 1 file grammar',async()=>{const page=await browser.newPage();
+ await page.goto(base+'/',{waitUntil:'domcontentloaded'});
+ await page.setInputFiles('#homeFileInput',file);await page.waitForTimeout(300);
+ const t=await page.textContent('#homePickedTitle');
+ if(!t.startsWith('1 image ready'))throw new Error('title='+t);
+ await page.goto(base+'/tools/convert',{waitUntil:'domcontentloaded'});
+ await page.setInputFiles('#fileInput',file);await page.waitForTimeout(300);
+ const st=await page.textContent('#status');
+ if(!st.includes('1 file ready'))throw new Error('status='+st);
+ await page.close();});
+// M1 single + ZIP download detail
+await check('M1 single download detail',async()=>{const page=await browser.newPage({acceptDownloads:true});
+ await page.goto(base+'/tools/convert',{waitUntil:'domcontentloaded'});
+ await page.setInputFiles('#fileInput',file);await page.waitForTimeout(300);
+ const [dl]=await Promise.all([page.waitForEvent('download',{timeout:10000}),page.locator('#goBtn').click()]);
+ await page.waitForTimeout(300);const st=await page.textContent('#status');
+ if(!st.includes('Downloaded '+dl.suggestedFilename())||!/(B|KB|MB)/.test(st))throw new Error('status='+st);
+ await page.close();});
+await check('M1 ZIP download detail',async()=>{const page=await browser.newPage({acceptDownloads:true});
+ await page.goto(base+'/tools/compress',{waitUntil:'domcontentloaded'});
+ await page.setInputFiles('#fileInput',[file,{...file,name:'test2.png'}]);await page.waitForTimeout(300);
+ await Promise.all([page.waitForEvent('download',{timeout:10000}),page.locator('#goBtn').click()]);
+ await page.waitForTimeout(300);const st=await page.textContent('#status');
+ if(!st.includes('picfixowl.zip')||!st.includes('2 files inside')||!st.includes('test-compressed'))throw new Error('status='+st);
+ await page.close();});
+// M2 crop position sliders + download detail
+await check('M2 crop position sliders',async()=>{const page=await browser.newPage({acceptDownloads:true});
+ await page.goto(base+'/tools/crop',{waitUntil:'domcontentloaded'});
+ if(await page.locator('#c-posx').count()!==1||await page.locator('#c-posy').count()!==1)throw new Error('sliders missing');
+ await page.setInputFiles('#fileInput',file);await page.waitForTimeout(600);
+ await page.locator('#c-posx').fill('0');await page.locator('#c-posy').fill('100');
+ await page.waitForTimeout(600);
+ const out=await page.textContent('#c-posx-out');if(out.trim()!=='0')throw new Error('posx out='+out);
+ if(await page.locator('#livePreviewImg').count()!==1)throw new Error('live preview missing');
+ const [dl]=await Promise.all([page.waitForEvent('download',{timeout:10000}),page.locator('#goBtn').click()]);
+ await page.waitForTimeout(300);const st=await page.textContent('#status');
+ if(!st.includes(dl.suggestedFilename()))throw new Error('status='+st);
+ await page.close();});
+// M3 id-photo preset + face guide
+await check('M3 id preset + face guide',async()=>{const page=await browser.newPage();
+ await page.goto(base+'/tools/id-photo',{waitUntil:'domcontentloaded'});
+ await page.selectOption('#c-idpreset','600x600');
+ if(await page.inputValue('#c-w')!=='600'||await page.inputValue('#c-h')!=='600')throw new Error('w/h not updated');
+ await page.setInputFiles('#fileInput',file);
+ await page.waitForSelector('.face-oval',{timeout:5000});
+ const cap=await page.textContent('#preview');
+ if(!/Face guide/.test(cap))throw new Error('caption='+cap);
+ await page.close();});
+// M4 blur undo
+await check('M4 blur undo',async()=>{const page=await browser.newPage({acceptDownloads:true});
+ await page.goto(base+'/tools/blur',{waitUntil:'domcontentloaded'});
+ await page.setInputFiles('#fileInput',file);
+ await page.waitForSelector('#undoBtn',{timeout:5000});
+ if(!await page.locator('#undoBtn').isDisabled())throw new Error('undo should start disabled');
+ await page.locator('.preview-canvas').scrollIntoViewIfNeeded();
+ const box=await page.locator('.preview-canvas').boundingBox();
+ await page.mouse.move(box.x+10,box.y+10);await page.mouse.down();await page.mouse.move(box.x+40,box.y+40);await page.mouse.up();
+ if(await page.locator('#undoBtn').isDisabled())throw new Error('undo should enable after stroke');
+ await page.locator('#undoBtn').click();await page.waitForTimeout(200);
+ if(!await page.locator('#undoBtn').isDisabled())throw new Error('undo should disable after undoing only stroke');
+ const [dl]=await Promise.all([page.waitForEvent('download',{timeout:10000}),page.locator('#actions button.primary').click()]);
+ await page.waitForTimeout(300);const st=await page.textContent('#status');
+ if(!st.includes('Downloaded blurred.png'))throw new Error('status='+st+' dl='+dl.suggestedFilename());
+ await page.close();});
+// M5 collage merged preview + detail + steps copy
+await check('M5 collage preview + detail',async()=>{const page=await browser.newPage({acceptDownloads:true});
+ await page.goto(base+'/tools/collage',{waitUntil:'domcontentloaded'});
+ const body=await page.textContent('body');
+ if(!body.includes('combined into one collage picture')||body.includes('batches come as a ZIP'))throw new Error('steps copy wrong');
+ await page.setInputFiles('#fileInput',[file,{...file,name:'test2.png'}]);
+ await page.waitForSelector('#collagePreviewImg',{timeout:5000});
+ await page.fill('#c-cols','1');await page.waitForTimeout(700);
+ if(await page.locator('#collagePreviewImg').count()!==1)throw new Error('preview lost after cols change');
+ const [dl]=await Promise.all([page.waitForEvent('download',{timeout:10000}),page.locator('#goBtn').click()]);
+ if(dl.suggestedFilename()!=='collage.jpg')throw new Error('dl='+dl.suggestedFilename());
+ await page.waitForTimeout(300);const st=await page.textContent('#status');
+ if(!st.includes('Downloaded collage.jpg'))throw new Error('status='+st);
+ await page.close();});
+// M6 picked colour into palette top + palette download detail
+await check('M6 picked colour in palette',async()=>{const page=await browser.newPage({acceptDownloads:true});
+ await page.goto(base+'/tools/colour-picker',{waitUntil:'domcontentloaded'});
+ await page.setInputFiles('#fileInput',file);
+ await page.waitForSelector('.swatch',{timeout:5000});
+ await page.locator('.preview-canvas').scrollIntoViewIfNeeded();
+ const box=await page.locator('.preview-canvas').boundingBox();
+ await page.mouse.click(box.x+box.width/2,box.y+box.height/2);
+ await page.waitForSelector('.swatch.picked',{timeout:5000});
+ const first=await page.locator('.swatch').first().getAttribute('class');
+ if(!first.includes('picked'))throw new Error('picked not on top: '+first);
+ const st=await page.textContent('#status');if(!/Picked colour: #/.test(st))throw new Error('status='+st);
+ await Promise.all([page.waitForEvent('download',{timeout:10000}),page.locator('#paletteDownload').click()]);
+ await page.waitForTimeout(300);const st2=await page.textContent('#status');
+ if(!st2.includes('Downloaded picfixowl-palette.png'))throw new Error('status2='+st2);
+ await page.close();});
+await browser.close();server.close();
+console.log(`E2E medium-r4: ${total-fail}/${total} passed`);process.exit(fail?1:0);

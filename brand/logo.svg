@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140">
+<!-- PicFixOwl logo -->
+<path fill="#0F766E" d="M15 18 L30 27 Q48 15 66 25 L74 19 L74 42 Q62 32 48 36 Q31 33 21 43 L18 84 Q20 119 79 135 Q54 114 46 80 Q40 57 48 45 Q34 54 23 46 Q14 36 15 18 Z"/>
+<path fill="#FFFFFF" d="M19 43 Q33 32 46 41 Q60 31 73 41 Q72 57 58 62 Q43 67 30 58 Q18 52 19 43 Z"/>
+<path fill="#FACC15" d="M17 40 Q30 29 45 38 Q34 36 26 44 Q19 47 17 40 Z"/>
+<path fill="#FFF3DC" d="M55 63 L106 63 L106 130 Q78 120 64 94 Q54 78 55 63 Z"/>
+<polygon fill="#2EC4B6" points="64,130 82,96 94,112 106,98 106,130"/>
+<circle cx="94" cy="76" r="7" fill="#FF5A5F"/>
+<path d="M52 64 Q52 96 82 128" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+<path fill="#FF5A5F" d="M74 29 L106 63 L74 63 Z"/>
+<circle cx="38" cy="50" r="8.5" fill="#FF5A5F"/><circle cx="38" cy="50" r="5.5" fill="#FFF3DC"/><circle cx="38" cy="50" r="3" fill="#FACC15"/><circle cx="61" cy="50" r="8.5" fill="#FF5A5F"/><circle cx="61" cy="50" r="5.5" fill="#FFF3DC"/><circle cx="61" cy="50" r="3" fill="#FACC15"/>
+<line x1="34" y1="112" x2="78" y2="88" stroke="#FF5A5F" stroke-width="7" stroke-linecap="round"/>
+<polygon fill="#0F766E" points="75,84 81,92 87,83"/>
+</svg>

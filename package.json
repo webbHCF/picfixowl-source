@@ -1,0 +1,15 @@
+{
+  "name": "picfixowl",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/generate.mjs",
+    "build:preview": "SITE_URL=https://example.pages.dev node scripts/generate.mjs",
+    "generate": "node scripts/generate.mjs",
+    "seo-audit": "node scripts/seo-audit.mjs",
+    "test": "node --test tests/tools.test.mjs",
+    "test:e2e": "node e2e/smoke.mjs && node e2e/tools.mjs && node e2e/dropzone.mjs && node e2e/medium-r2.mjs && node e2e/medium-r4.mjs"
+  },
+  "type": "module",
+  "version": "0.1.28",
+  "license": "AGPL-3.0-only"
+}
