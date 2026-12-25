@@ -98,7 +98,7 @@ test('R4 source guards: undo, crop sliders, id preset+face guide, collage previe
  assert.ok(!src.includes("status('✓')"),'no bare checkmark status left');
  const gen=await import('node:fs').then(fs=>fs.readFileSync('scripts/generate.mjs','utf8'));
  assert.ok(gen.includes("t.id==='collage'")&&gen.includes('not a ZIP'),'collage steps not ZIP');
- assert.ok(gen.includes("VERSION='v0.1.28'"),'version bump');
+ assert.ok(gen.includes("VERSION='v0.1.29'"),'version bump');
  assert.ok(gen.includes("dist/version.json")&&gen.includes("VERSION.replace(/^v/,'')"),'version.json from VERSION');});
 test('rotate default angle 0, presets keep angle (#31 Medium)',()=>{assert.equal(app.rotateDefaultAngle({}),0);assert.equal(app.rotateDefaultAngle({custom:1}),0);assert.equal(app.rotateDefaultAngle({flip:'h'}),0);assert.equal(app.rotateDefaultAngle({angle:90}),90);assert.equal(app.rotateDefaultAngle({angle:2}),2);assert.equal(app.rotateDefaultAngle({angle:0}),0);});
 test('numeric clamp for range hint validation (#31 Medium)',()=>{assert.equal(app.clampNumber(5,1,10),5);assert.equal(app.clampNumber(99,1,10),10);assert.equal(app.clampNumber(-3,-180,180),-3);assert.equal(app.clampNumber(999,-180,180),180);assert.equal(app.clampNumber('',10,20000),10);assert.equal(app.clampNumber('abc',1,6),1);});
@@ -344,7 +344,7 @@ test('v0.1.26 HEIC status not stuck at 0s (#71)',async()=>{
 
 test('v0.1.27 AGPL licences page + source link',async()=>{
  const fs=await import('node:fs');const gen=fs.readFileSync('scripts/generate.mjs','utf8');
- assert.ok(gen.includes("SOURCE_REPO='https://github.com/webbHCF/picfixowl'"),'source repo constant');
+ assert.ok(gen.includes("SOURCE_REPO='https://github.com/webbHCF/picfixowl-source'"),'source repo constant');
  assert.ok(gen.includes("page(lang,'/licenses'"),'licenses page generated');
  assert.equal(gen.split("licenses:'").length-1,3,'licenses label trilingual');
  for(const k of ['LICENSE','THIRD_PARTY_NOTICES.md'])assert.ok(fs.existsSync(k),k+' exists');
